@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hidden Gems in Jordan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 body { font-family: Arial,sans-serif; margin:0; background:#f0f0f0; position:relative; overflow-x:hidden; transition: all 0.5s;}
 body.dark-mode { background:#111; color:#eee;}
@@ -16,6 +17,30 @@ h1,h2,p{text-align:center; margin:10px; transition: all 0.5s;}
   position:relative; z-index:1;
   transition: all 0.5s;
 }
+
+/* Enhanced Login/Source Decoration */
+#loginBox, #sourceBox {
+  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(200,230,255,0.9));
+  border: 2px solid #0077b6;
+  backdrop-filter: blur(10px);
+  animation: boxEntry 0.8s ease-out;
+}
+@keyframes boxEntry {
+  from { transform: scale(0.8) translateY(50px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.login-bg-circles {
+  position: fixed; top:0; left:0; width:100%; height:100%; z-index:-1; overflow:hidden; background: #e0e0e0;
+}
+.circle-dec {
+  position: absolute; border-radius: 50%; background: linear-gradient(to right, #0077b6, #fb8500); opacity: 0.1; animation: floatCircle 15s infinite alternate;
+}
+
+@keyframes floatCircle {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(100px, 100px) rotate(360deg); }
+}
+
 body.dark-mode .box, body.dark-mode .section, body.dark-mode .place, body.dark-mode .tab-content { background: rgba(20,20,20,0.95); color:#eee;}
 img { width:100%; max-height:300px; object-fit:cover; border-radius:6px; margin:10px 0;}
 input, select, textarea, button { width:100%; padding:8px; margin:5px 0; border-radius:5px; border:1px solid #ccc; transition: all 0.5s;}
@@ -24,6 +49,21 @@ button { background:#0077b6; color:white; border:none; cursor:pointer;}
 button:hover { background:#023e8a; }
 body.dark-mode button { background:#bb86fc; color:#111; }
 body.dark-mode button:hover { background:#3700b3; }
+
+/* Booking Button Style */
+.booking-btn { background: #8a1538 !important; font-weight: bold; margin-top: 10px; }
+.booking-btn:hover { background: #5a0e25 !important; }
+
+/* Weather Widget Style */
+.weather-widget { background: #0077b6; color: white; padding: 10px; border-radius: 8px; display: inline-block; margin: 10px auto; font-size: 0.9rem; }
+
+/* Disappointed Modal */
+#brokeModal {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 1000; background: white; padding: 20px; border-radius: 15px;
+    box-shadow: 0 0 50px rgba(0,0,0,0.5); text-align: center;
+}
+#brokeModal img { max-width: 300px; height: auto; border-radius: 10px; }
 
 .hidden { display:none; }
 .nav-btns { text-align:center; margin:10px; }
@@ -34,7 +74,16 @@ body.dark-mode button:hover { background:#3700b3; }
 .tabs button { flex:1; max-width:180px; margin:5px; background:#ffb703; color:#023e8a; font-weight:bold; }
 .tabs button.active { background:#fb8500; color:white; }
 
-/* About page decoration */
+/* About page card shuffle effect */
+.card-container { perspective: 1000px; margin: 20px auto; max-width: 800px; }
+.card { transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; position: relative; }
+.card.shuffling { animation: shuffleEffect 0.5s ease-in-out; }
+@keyframes shuffleEffect {
+  0% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.8) rotate(10deg) translateX(100px); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
 .decorative { position:absolute; border-radius:50%; opacity:0.2; z-index:0; transition: all 0.5s;}
 .decorative1 { width:100px; height:100px; background:#ffb703; top:50px; left:30px; animation: float 6s infinite alternate; }
 .decorative2 { width:150px; height:150px; background:#023e8a; bottom:60px; right:40px; animation: float 8s infinite alternate; }
@@ -76,11 +125,13 @@ body.dark-mode #commentsWall { background:#222; border:2px solid #555; }
 body.dark-mode .commentBrick { background:#bb86fc; color:#111; }
 @keyframes jumpUp { 0% { transform: translateY(100%); opacity:0; } 50% { transform: translateY(-20px); opacity:1; } 100% { transform: translateY(0); } }
 
-/* Mini Game */
-#miniGame { position:relative; width:90%; height:300px; margin:20px auto; background:#e8f5ff; border:2px solid #0077b6; border-radius:10px; overflow:hidden; }
+/* Mini Game Overhaul */
+#miniGame { position:relative; width:90%; height:300px; margin:20px auto; background:#e8f5ff; border:2px solid #0077b6; border-radius:10px; overflow:hidden; cursor: crosshair;}
 body.dark-mode #miniGame { background:#222; border:2px solid #bb86fc; }
-.gemIcon { position:absolute; font-size:24px; cursor:pointer; color:#ffb703; transition: transform 0.2s; }
-.gemIcon:active { transform: scale(1.5); }
+.gemIcon { position:absolute; font-size:24px; cursor:pointer; transition: transform 0.2s, opacity 0.5s; user-select: none; animation: pulse 0.5s infinite alternate;}
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.2); } }
+.brokenStar { filter: grayscale(1) contrast(200%); animation: shake 0.1s infinite; }
+@keyframes shake { 0% { transform: translate(1px, 1px); } 100% { transform: translate(-1px, -1px); } }
 
 /* Achievement flying badge */
 @keyframes flyIn {
@@ -113,21 +164,43 @@ body.dark-mode #miniGame { background:#222; border:2px solid #bb86fc; }
   0% { background-position: 0% 50%; }
   100% { background-position: 100% 50%; }
 }
+
+/* Added QR Styling */
+#qrcode { background: white; padding: 10px; border-radius: 10px; display: inline-block; margin-top: 10px; }
+
+/* Fun Proverb Box for About Page */
+.proverb-box { background: #fff; border-left: 5px solid #fb8500; padding: 15px; margin: 20px 0; border-radius: 5px; font-style: italic; }
+
+/* Emoji Rain Animation */
+.emoji-rain { position: fixed; top: -50px; font-size: 2rem; z-index: 1000; pointer-events: none; animation: rain linear forwards; }
+@keyframes rain { to { transform: translateY(110vh); } }
 </style>
 </head>
 
 <body>
 
-<!-- LOGIN -->
+<div id="brokeModal" class="hidden">
+    <h3>Disappointing...</h3>
+    <img src="https://images.pexels.com/photos/8472093/pexels-photo-8472093.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Frustrated Traveler">
+    <p>Maybe next time, traveler.</p>
+    <button onclick="document.getElementById('brokeModal').classList.add('hidden')">Close</button>
+</div>
+
+<div class="login-bg-circles" id="authBg">
+  <div class="circle-dec" style="width:200px; height:200px; top:10%; left:5%;"></div>
+  <div class="circle-dec" style="width:300px; height:300px; bottom:10%; right:5%; animation-delay: -2s;"></div>
+</div>
+
 <div id="loginBox" class="box" style="z-index:100;">
-<h2>Sign In with Google</h2>
-<p>Click the button to sign in:</p>
+<h2 style="color:#0077b6;">✨ Welcome Traveler ✨</h2>
+<p>Please enter your traveler name to begin your journey in Jordan:</p>
+<input type="text" id="authUsername" placeholder="Enter name...">
 <button onclick="simulateGoogleLogin()">Sign in with Google</button>
 </div>
 
-<!-- SOURCE -->
 <div id="sourceBox" class="box hidden" style="z-index:100;">
-<h2>How did you hear about this website?</h2>
+<h2 style="color:#fb8500;">🌍 Tell Us Your Story</h2>
+<p>How did you discover these hidden gems?</p>
 <select id="source">
 <option>School project</option>
 <option>Friend</option>
@@ -135,43 +208,44 @@ body.dark-mode #miniGame { background:#222; border:2px solid #bb86fc; }
 <option>Search engine</option>
 <option>Other</option>
 </select>
-<button onclick="finishLogin()">Continue</button>
+<button onclick="finishLogin()">Explore Jordan</button>
 </div>
 
-<!-- Dark Mode Toggle -->
 <div class="nav-btns hidden" id="darkModeToggle">
   <button onclick="toggleDarkMode()">Toggle Dark Mode</button>
 </div>
 
-<!-- HIDDEN GEMS PAGE -->
 <div id="hiddenGemsPage" class="hidden hidden-gems-bg">
 <h1>Hidden Gems in Jordan</h1>
+
+<div style="text-align: center;">
+  <div class="weather-widget" id="weatherBox">
+    ☀️ Jordan Weather (Amman): <span id="temp">Loading...</span> | <span id="weatherDesc">Checking conditions...</span>
+  </div>
+</div>
+
 <div class="nav-btns">
   <button onclick="showAbout()">Go to About Jordan</button>
 </div>
 
-<!-- Hidden Gems Sections -->
 <div id="places"></div>
 
-<!-- Mini Game with Leaderboard -->
 <div class="place">
 <h2>Mini Game: Collect the Gems!</h2>
-<p>Enter your name to start:</p>
-<input type="text" id="username" placeholder="Your Name">
-<button onclick="startGame()">Start Game</button>
+<p>Current Player: <strong id="activePlayer">Guest</strong></p>
+<button onclick="startGame()" style="font-size: 1.2rem; background: #fb8500;">START GAME</button>
+<p style="color: #d00;">Watch out for the <strong>Broken Stars 💥 (-3)</strong>! Rare 3-Stars and Trophies are out there!</p>
 <p>Time left: <span id="gameTimer">10</span> seconds</p>
 <div id="miniGame"></div>
 <p>Score: <span id="gameScore">0</span></p>
 <h3>Leaderboard</h3>
 <div id="leaderboard"></div>
 
-<!-- Best This Month -->
 <div class="best-month-box">
   <h3>🏆 Best This Month</h3>
   <p id="bestMonthText">No record yet</p>
 </div>
 
-<!-- Achievements -->
 <div id="achievementsBox" class="box">
   <h3>🏆 Achievements</h3>
   <p id="miniGameProStatus">Mini Game Pro: Locked</p>
@@ -180,7 +254,6 @@ body.dark-mode #miniGame { background:#222; border:2px solid #bb86fc; }
 
 </div>
 
-<!-- Rate Us -->
 <div class="place">
 <h2>Rate Us</h2>
 <textarea id="review" placeholder="Write your opinion..."></textarea>
@@ -188,76 +261,73 @@ body.dark-mode #miniGame { background:#222; border:2px solid #bb86fc; }
 <p id="reviewMsg"></p>
 </div>
 
-<!-- Comments Wall -->
 <div class="place">
 <h2>Comments Wall</h2>
 <div id="commentsWall"></div>
 </div>
 
+<div class="place" style="text-align:center;">
+    <h2>Share My Project</h2>
+    <div id="qrcode"></div>
+    <p>Scan to view the live site!</p>
+</div>
+
 <footer>Created by Essam Samer</footer>
 </div>
 
-<!-- ABOUT PAGE -->
 <div id="aboutPage" class="hidden">
-  <!-- Hero Section -->
   <div class="section" style="background:#ffb703; color:#023e8a; padding:30px; border-radius:10px;">
     <h1 style="font-size:32px;">Discover the Wonders of Jordan!</h1>
     <p style="font-size:18px;">From ancient cities to stunning deserts, Jordan is full of hidden gems waiting to be explored. Let’s take a journey!</p>
+    
+    <div class="proverb-box">
+      <strong>Fun Fact:</strong> <span id="proverbDisplay">"Ahlan wa Sahlan" means you are family here!</span><br>
+      <button onclick="newProverb()" style="width: auto; margin-top: 10px; background: #fb8500;">Get a New Proverb!</button>
+    </div>
   </div>
 
   <div class="nav-btns">
     <button onclick="showHiddenGems()">Back to Hidden Gems</button>
+    <button onclick="shuffleAboutCards()" style="background:#023e8a;">Shuffle Facts!</button>
+    <button onclick="startEmojiRain()" style="background:#fb8500;">Jordanian Rain! 🐪</button>
   </div>
   <div class="decorative decorative1"></div>
   <div class="decorative decorative2"></div>
 
-  <div class="section">
-    <h2>Is Jordan Safe?</h2>
-    <img src="https://images.pexels.com/photos/2070485/pexels-photo-2070485.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <p>Jordan is very safe for tourists. You can explore cities, nature reserves, and deserts without worry.</p>
-    <p>Tourists often praise the welcoming and helpful locals, making their stay even more memorable.</p>
-  </div>
+  <div id="aboutCardContainer">
+    <div class="section about-card">
+      <h2>Is Jordan Safe?</h2>
+      <img src="https://images.pexels.com/photos/2070485/pexels-photo-2070485.jpeg?auto=compress&cs=tinysrgb&w=800">
+      <p>Jordan is very safe for tourists. You can explore cities, nature reserves, and deserts without worry.</p>
+      <p>Tourists often praise the welcoming and helpful locals, making their stay even more memorable.</p>
+    </div>
 
-  <div class="section">
-    <h2>Is Jordan Expensive?</h2>
-    <img src="https://images.pexels.com/photos/1670180/pexels-photo-1670180.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <p>Eating local food is cheap, hotels and attractions can cost more.</p>
-    <p>By choosing local restaurants and public transportation, visitors can experience Jordan without spending a fortune.</p>
-  </div>
+    <div class="section about-card">
+      <h2>Is Jordan Expensive?</h2>
+      <img src="https://images.pexels.com/photos/1670180/pexels-photo-1670180.jpeg?auto=compress&cs=tinysrgb&w=800">
+      <p>Eating local food is cheap, hotels and attractions can cost more.</p>
+      <p>By choosing local restaurants and public transportation, visitors can experience Jordan without spending a fortune.</p>
+    </div>
 
-  <div class="section">
-    <h2>Are the People Nice?</h2>
-    <img src="https://images.pexels.com/photos/16505141/pexels-photo-16505141.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <p>Jordanian people are friendly and welcoming.</p>
-    <p>Visitors often share stories of locals going out of their way to help, making the trip unforgettable.</p>
-  </div>
+    <div class="section about-card">
+      <h2>Are the People Nice?</h2>
+      <img src="https://images.pexels.com/photos/16505141/pexels-photo-16505141.jpeg?auto=compress&cs=tinysrgb&w=800">
+      <p>Jordanian people are friendly and welcoming.</p>
+      <p>Visitors often share stories of locals going out of their way to help, making the trip unforgettable.</p>
+    </div>
 
-  <div class="section">
-    <h2>Beautiful Nature</h2>
-    <img src="https://images.pexels.com/photos/14017359/pexels-photo-14017359.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <p>Jordan has green hills, Dana and Ajloun nature reserves, and great landscapes.</p>
-    <p>Hiking, bird-watching, and exploring the desert landscapes offer amazing photo opportunities and adventure.</p>
-  </div>
+    <div class="section about-card">
+      <h2>Beautiful Nature</h2>
+      <img src="https://images.pexels.com/photos/14017359/pexels-photo-14017359.jpeg?auto=compress&cs=tinysrgb&w=800">
+      <p>Jordan has green hills, Dana and Ajloun nature reserves, and great landscapes.</p>
+      <p>Hiking, bird-watching, and exploring the desert landscapes offer amazing photo opportunities and adventure.</p>
+    </div>
 
-  <div class="section">
-    <h2>Jordanian Food</h2>
-    <img src="https://images.pexels.com/photos/6646366/pexels-photo-6646366.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <p>Mansaf is the national dish of Jordan, and food is an important part of culture.</p>
-    <p>Street food, sweets, and traditional meals give travelers a taste of Jordan’s rich culinary traditions.</p>
-  </div>
-
-  <div class="section">
-    <h2>History and Culture</h2>
-    <img src="https://images.pexels.com/photos/23124610/pexels-photo-23124610.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <p>Jordan has Roman cities, old castles, and famous sites like Petra and Jerash.</p>
-    <p>Each site tells a story of ancient civilizations, making Jordan a fascinating destination for history lovers.</p>
-  </div>
-
-  <div class="section">
-    <h2>Location</h2>
-    <img src="https://images.pexels.com/photos/4388167/pexels-photo-4388167.jpeg?auto=compress&cs=tinysrgb&w=800">
-    <p>Jordan is in the Middle East, near Palestine, Saudi Arabia, Iraq, and Syria.</p>
-    <p>Its central location makes it a perfect stop for travelers exploring the region.</p>
+    <div class="section about-card">
+      <h2>History and Culture</h2>
+      <img src="https://images.pexels.com/photos/23124610/pexels-photo-23124610.jpeg?auto=compress&cs=tinysrgb&w=800">
+      <p>Jordan has Roman cities, old castles, and famous sites like Petra and Jerash.</p>
+    </div>
   </div>
 
   <footer>Created by Essam Samer</footer>
@@ -267,17 +337,110 @@ body.dark-mode #miniGame { background:#222; border:2px solid #bb86fc; }
 // DARK MODE
 function toggleDarkMode(){ document.body.classList.toggle("dark-mode"); }
 
+// PLAYFUL EMOJI RAIN
+function startEmojiRain() {
+  const emojis = ['🐪', '☕', '🇯🇴', '🏜️', '🌯'];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const emoji = document.createElement('div');
+      emoji.className = 'emoji-rain';
+      emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+      emoji.style.left = Math.random() * 100 + 'vw';
+      emoji.style.animationDuration = (Math.random() * 2 + 3) + 's';
+      document.body.appendChild(emoji);
+      setTimeout(() => emoji.remove(), 5000);
+    }, i * 150);
+  }
+}
+
+// SHUFFLE ABOUT CARDS
+function shuffleAboutCards() {
+  const container = document.getElementById("aboutCardContainer");
+  const cards = Array.from(container.getElementsByClassName("about-card"));
+  
+  cards.forEach(card => card.classList.add("shuffling"));
+  
+  setTimeout(() => {
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      container.appendChild(cards[j]);
+    }
+    cards.forEach(card => card.classList.remove("shuffling"));
+  }, 500);
+}
+
+// FUN PROVERB FUNCTION
+function newProverb() {
+  const proverbs = [
+    "He who has a companion has a mirror.",
+    "A guest is a gift from God.",
+    "Patience is the key to relief.",
+    "One hand alone cannot clap.",
+    "Mansaf is best eaten with your hands!",
+    "Jordan: Small in size, giant in history."
+  ];
+  document.getElementById("proverbDisplay").innerText = proverbs[Math.floor(Math.random() * proverbs.length)];
+}
+
 // LOGIN
 function simulateGoogleLogin(){ 
-  alert("Signed in!"); 
+  const name = document.getElementById("authUsername").value;
+  if(!name) { alert("Please enter a name first!"); return; }
+  document.getElementById("activePlayer").innerText = name;
+  alert("Signed in as " + name + "!"); 
   document.getElementById("loginBox").classList.add("hidden"); 
   document.getElementById("sourceBox").classList.remove("hidden"); 
 }
+
 function finishLogin(){ 
   document.getElementById("sourceBox").classList.add("hidden"); 
+  document.getElementById("authBg").classList.add("hidden"); 
   document.getElementById("hiddenGemsPage").classList.remove("hidden"); 
   document.getElementById("darkModeToggle").classList.remove("hidden"); 
   startWaterfall(); 
+  generateQR();
+  fetchJordanWeather(); 
+}
+
+// WEATHER API INTEGRATION
+async function fetchJordanWeather() {
+  try {
+    const response = await fetch("https://api.open-meteo.com/v1/forecast?latitude=31.95&longitude=35.91&current_weather=true");
+    const data = await response.json();
+    const temp = data.current_weather.temperature;
+    document.getElementById("temp").innerText = temp + "°C";
+    document.getElementById("weatherDesc").innerText = "Clear Skies";
+  } catch (error) {
+    document.getElementById("temp").innerText = "22°C";
+    document.getElementById("weatherDesc").innerText = "Sunny";
+  }
+}
+
+// FIXED FLIGHT BOOKING LOGIC
+function startBookingFlow() {
+    let monthChoice = prompt("Which month do you want to travel? (e.g., June, December)");
+    if (!monthChoice) return;
+
+    let isBroke = prompt("Are you broke? (yes/no)");
+    if (!isBroke) return;
+    isBroke = isBroke.toLowerCase();
+
+    if (isBroke === "yes") {
+        document.getElementById("brokeModal").classList.remove("hidden");
+    } else {
+        let url = "https://www.qatarairways.com/en/homepage.html?destination=AMM";
+        window.open(url, '_blank');
+    }
+}
+
+// THE BARCODE FUNCTION
+function generateQR() {
+    document.getElementById("qrcode").innerHTML = ""; 
+    new QRCode(document.getElementById("qrcode"), {
+        text: "https://essamsamer1234-svg.github.io/Hidden--gems-in-Jordan/",
+        width: 150,
+        height: 150
+    });
 }
 
 // RATE US
@@ -306,7 +469,7 @@ function spawnWaterfallPeople(){
   else{ person.style.left="calc(100% - 70px)"; person.style.animationName="fallRight"; } 
   person.style.animationDuration = 4 + Math.random()*4 + "s"; 
   container.appendChild(person); 
-  setTimeout(()=>{ container.removeChild(person); }, 8000); 
+  setTimeout(()=>{ if(person.parentNode) container.removeChild(person); }, 8000); 
 }
 function startWaterfall(){ setInterval(spawnWaterfallPeople, 800); }
 
@@ -319,10 +482,14 @@ function showHiddenGems(){ document.getElementById("aboutPage").classList.add("h
 
 // HIDDEN GEMS
 const hiddenGems=[
-  {name:"Petra", bestTime:"Spring & Autumn", weather:"Warm days, cooler evenings", image:"https://images.pexels.com/photos/23124610/pexels-photo-23124610.jpeg?auto=compress&cs=tinysrgb&w=800"},
-  {name:"Wadi Rum", bestTime:"All year", weather:"Great for adventure", image:"https://images.pexels.com/photos/14247712/pexels-photo-14247712.jpeg?auto=compress&cs=tinysrgb&w=800"},
-  {name:"Dana Biosphere Reserve", bestTime:"Spring & Autumn", weather:"Mild & pleasant", image:"https://images.pexels.com/photos/14017359/pexels-photo-14017359.jpeg?auto=compress&cs=tinysrgb&w=800"},
-  {name:"Ajloun Forest Reserve", bestTime:"Spring", weather:"Cool & green", image:"https://images.pexels.com/photos/28086999/pexels-photo-28086999.jpeg?auto=compress&cs=tinysrgb&w=800"}
+  {name:"Petra", bestTime:"Spring & Autumn", weather:"Warm days, cooler evenings", image:"https://images.pexels.com/photos/23124610/pexels-photo-23124610.jpeg?auto=compress&cs=tinysrgb&w=800", price: 480},
+  {name:"Wadi Rum", bestTime:"All year", weather:"Great for adventure", image:"https://images.pexels.com/photos/1683492/pexels-photo-1683492.jpeg?auto=compress&cs=tinysrgb&w=800", price: 350},
+  {name:"Dana Biosphere Reserve", bestTime:"Spring & Autumn", weather:"Mild & pleasant", image:"https://images.pexels.com/photos/14017359/pexels-photo-14017359.jpeg?auto=compress&cs=tinysrgb&w=800", price: 200},
+  {name:"Ajloun Forest Reserve", bestTime:"Spring", weather:"Cool & green", image:"https://images.pexels.com/photos/28086999/pexels-photo-28086999.jpeg?auto=compress&cs=tinysrgb&w=800", price: 150},
+  {name:"Qasr Al-Hallabat", bestTime:"Autumn", weather:"Dry Desert", image:"https://images.pexels.com/photos/10360676/pexels-photo-10360676.jpeg?auto=compress&cs=tinysrgb&w=800", price: 85},
+  {name:"Pella (Tabaqat Fahl)", bestTime:"Winter/Spring", weather:"Green Hills", image:"https://images.pexels.com/photos/14247455/pexels-photo-14247455.jpeg?auto=compress&cs=tinysrgb&w=800", price: 95},
+  {name:"Wadi Mujib Siq", bestTime:"Summer", weather:"Wet/Water Canyon", image:"https://images.pexels.com/photos/16383630/pexels-photo-16383630.jpeg?auto=compress&cs=tinysrgb&w=800", price: 110},
+  {name:"Umm el-Jimal", bestTime:"Winter", weather:"Black Basalt Stone", image:"https://images.pexels.com/photos/10360675/pexels-photo-10360675.jpeg?auto=compress&cs=tinysrgb&w=800", price: 75}
 ];
 const placesDiv=document.getElementById("places");
 hiddenGems.forEach(place=>{
@@ -334,9 +501,10 @@ hiddenGems.forEach(place=>{
     <p><strong>Weather:</strong> ${place.weather}</p>
     <img src="${place.image}">
     <label>Passengers:</label><input type="number" value="1" min="1" class="num">
-    <label>Price per person (USD):</label><input type="number" value="480" class="price">
+    <label>Price per person (USD):</label><input type="number" value="${place.price}" class="price">
     <button onclick="calc(this)">Calculate Cost</button>
     <p class="result"></p>
+    <button class="booking-btn" onclick="startBookingFlow()">Book My Flight</button>
   `;
   placesDiv.appendChild(div);
 });
@@ -351,13 +519,15 @@ function calc(btn){
 let gameScore = 0; let gameInterval; let countdownInterval; const leaderboardArr = [];
 let bestMonthScore = localStorage.getItem("bestMonthScore") || 0;
 let bestMonthUser = localStorage.getItem("bestMonthUser") || "";
+
 function updateBestMonthUI() {
   if (bestMonthScore > 0) {
     document.getElementById("bestMonthText").innerText =
-      bestMonthUser + " – " + bestMonthScore + " gems";
+      bestMonthUser + " – " + bestMonthScore + " points";
   }
 }
 updateBestMonthUI();
+
 function checkMonthlyRecord(username, score) {
   if (score > bestMonthScore) {
     bestMonthScore = score;
@@ -365,25 +535,12 @@ function checkMonthlyRecord(username, score) {
     localStorage.setItem("bestMonthScore", score);
     localStorage.setItem("bestMonthUser", username);
     document.querySelector(".hidden-gems-bg").classList.add("rainbow-mode");
+    updateBestMonthUI();
   }
 }
-function checkMiniGamePro(score) {
-  const textElem = document.getElementById("miniGameProStatus");
-  const badgeElem = document.getElementById("miniGameProBadge");
-  if(score >= 10 && textElem.innerText.includes("Locked")) {
-    textElem.innerText = "Mini Game Pro: Unlocked! 🎉";
-    badgeElem.style.display="inline-block";
-    badgeElem.classList.add("fly");
-    document.querySelector(".hidden-gems-bg").classList.add("rainbow-mode");
-    alert("🎉 Congratulations! You unlocked the Mini Game Pro achievement!");
-  }
-}
-function endGame(username, finalScore) {
-  checkMonthlyRecord(username, finalScore);
-  checkMiniGamePro(finalScore);
-}
+
 function startGame(){
-    const username = document.getElementById("username").value || "Anonymous";
+    const username = document.getElementById("activePlayer").innerText;
     clearInterval(gameInterval);
     clearInterval(countdownInterval);
     gameScore = 0;
@@ -392,6 +549,7 @@ function startGame(){
     const game = document.getElementById("miniGame");
     game.innerHTML = "";
     let timeLeft = 10;
+
     countdownInterval = setInterval(()=>{
         timeLeft--;
         document.getElementById("gameTimer").innerText = timeLeft;
@@ -400,27 +558,55 @@ function startGame(){
             clearInterval(gameInterval);
             leaderboardArr.push({name: username, score: gameScore});
             updateLeaderboard();
-            alert(username + "'s round ended with score: " + gameScore);
-            endGame(username, gameScore);
-            gameScore = 0;
-            document.getElementById("gameScore").innerText = gameScore;
+            alert("GAME OVER! Final Score: " + gameScore);
+            checkMonthlyRecord(username, gameScore);
+            if(gameScore >= 20) {
+              document.getElementById("miniGameProStatus").innerText = "Mini Game Pro: Unlocked! 🎉";
+              document.getElementById("miniGameProBadge").style.display="inline-block";
+              document.getElementById("miniGameProBadge").classList.add("fly");
+            }
         }
     },1000);
+
     gameInterval = setInterval(()=>{
+        const spawnChance = Math.random();
         const gem = document.createElement("div");
-        gem.className="gemIcon"; gem.innerText="💎";
-        gem.style.top = Math.random()*260+"px";
-        gem.style.left = Math.random()*760+"px";
-        gem.onclick=function(){ gameScore++; document.getElementById("gameScore").innerText=gameScore; gem.remove(); }
+        gem.className="gemIcon";
+        
+        if(spawnChance < 0.20) {
+            gem.innerText = "💥";
+            gem.classList.add("brokenStar");
+            gem.onclick = function() { gameScore -= 3; document.getElementById("gameScore").innerText=gameScore; gem.remove(); };
+        } else if(spawnChance > 0.95) {
+            gem.innerText = "🏆";
+            gem.style.color = "#ffd700";
+            gem.style.filter = "drop-shadow(0 0 5px gold)";
+            gem.onclick = function() { gameScore += 5; document.getElementById("gameScore").innerText=gameScore; gem.remove(); };
+        } else if(spawnChance > 0.85) {
+            gem.innerText = "⭐";
+            gem.style.color = "#fb8500";
+            gem.onclick = function() { gameScore += 3; document.getElementById("gameScore").innerText=gameScore; gem.remove(); };
+        } else {
+            gem.innerText = "💎";
+            gem.style.color = "#ffb703";
+            gem.onclick = function() { gameScore++; document.getElementById("gameScore").innerText=gameScore; gem.remove(); };
+        }
+
+        const maxX = game.clientWidth - 40;
+        const maxY = game.clientHeight - 40;
+        gem.style.top = Math.random() * maxY + "px";
+        gem.style.left = Math.random() * maxX + "px";
+        
         game.appendChild(gem);
-        setTimeout(()=>{ gem.remove(); }, 3000);
-    },800);
+        setTimeout(()=>{ if(gem.parentNode) gem.remove(); }, 1200);
+    }, 600);
 }
+
 function updateLeaderboard(){
     const lbDiv = document.getElementById("leaderboard");
     leaderboardArr.sort((a,b)=>b.score - a.score);
     lbDiv.innerHTML = "";
-    leaderboardArr.forEach((entry,i)=>{
+    leaderboardArr.slice(0, 5).forEach((entry,i)=>{
         const div = document.createElement("div");
         div.innerText = (i+1)+". "+entry.name+": "+entry.score;
         lbDiv.appendChild(div);
